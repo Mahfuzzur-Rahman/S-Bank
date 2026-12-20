@@ -1,0 +1,27 @@
+# Local development services. Start with: docker compose up -d
+services:
+  # Main database, with the pgvector extension available for vector search
+  postgres:
+    image: pgvector/pgvector:pg16
+    container_name: sbank-postgres
+    environment:
+      POSTGRES_USER: sbank
+      POSTGRES_PASSWORD: sbank_dev # local development only
+      POSTGRES_DB: sbank
+    ports:
+      - "5432:5432" # your Mac : container
+    volumes:
+      - pgdata:/var/lib/postgresql/data # keeps data when the container is removed
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U sbank -d sbank"]
+      interval: 5s
+
+  # Fast in-memory store
+  redis:
+    image: redis:7
+    container_name: sbank-redis
+    ports:
+      - "6379:6379"
+
+volumes:
+  pgdata:
